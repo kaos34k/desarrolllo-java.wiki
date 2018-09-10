@@ -16,39 +16,99 @@ import javax.swing.JOptionPane;
  *
  * @author GAMER 104
  */
-public class PanelPricipal extends javax.swing.JFrame implements ActionListener{
+public class PanelPricipal extends javax.swing.JFrame implements ActionListener {
+
     int contarMinas = 0;
     int cuadros = 0;
     int contador = 0;
+    Cuadro celdas[][];
+
     /**
      * Creates new form PanelPricipal
      */
     public PanelPricipal() {
         initComponents();
     }
-    
+
     @Override
-    public void actionPerformed(ActionEvent e){
-         Cuadro cuadro  = (Cuadro) e.getSource();
-         if(cuadro.isMina()){
-            cuadro.setBackground(Color.RED);
-            this.contador = 0;
-            this.contarMinas = 0;
-            JOptionPane.showMessageDialog(this, "Has caido en una mina");
-            this.iniciar();
-         } else {
-            this.contador++;
-            cuadro.setBackground(Color.CYAN);
-             
-            if((this.contarMinas - cuadros) == this.contador){
-                JOptionPane.showMessageDialog(this, "Has ganado el juego");
+    public void actionPerformed(ActionEvent e) {
+        Cuadro cuadro = (Cuadro) e.getSource();
+
+        if (!cuadro.isMostrar()) {
+            if (cuadro.isMina()) {
+                cuadro.setBackground(Color.RED);
+                cuadro.setText("*");
+
+                //expoltar todas las bombas
+                this.revelarBombas(this.celdas);
+
+                this.contador = 0;
+                this.contarMinas = 0;
+                JOptionPane.showMessageDialog(this, "Has caido en una mina");
                 this.iniciar();
+            } else {
+
+                this.contador++;
+                cuadro.setBackground(Color.CYAN);
+                cuadro.setText("1");
+                this.ubicarBombas(cuadro.getPosX(), cuadro.getPosY());
+
+                if ((this.contarMinas - cuadros) == this.contador) {
+                    JOptionPane.showMessageDialog(this, "Has ganado el juego");
+                    this.iniciar();
+                    return;
+                }
             }
-            
-            
-         }
+            cuadro.setMostrar(true);
+        } else {
+            cuadro.setMostrar(true);
+        }
     }
-    
+
+    private void revelarBombas(Cuadro celdas[][]) {
+
+        for (int i = 0; i < 10; i++) {
+            for (int j = 0; j < 10; j++) {
+                Cuadro cuadro = celdas[i][j];
+                if (cuadro.isMina()) {
+                    cuadro.setBackground(Color.RED);
+                    cuadro.setText("*");
+                }
+            }
+        }
+
+    }
+
+    public void ubicarBombas(int x, int y) {
+        for (int i = (x - 1); i < 3; i++) {
+            for (int j = (y - 1); j < 3; j++) {
+
+                if (i > -1 && j > -1) {
+                    if (this.celdas[i][j] != null) {
+                        Cuadro cuadro = this.celdas[i][j];
+
+                        if (!cuadro.isMina()) {
+                            if (!cuadro.isMostrar()) {
+
+                                this.contador++;
+                                
+                                cuadro.setBackground(Color.CYAN);
+                                cuadro.setText("0");
+                                cuadro.setMostrar(true);
+
+                                if ((this.contarMinas - cuadros) == this.contador) {
+                                    JOptionPane.showMessageDialog(this, "Has ganado el juego");
+                                    //this.iniciar();
+                                    return;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -159,20 +219,23 @@ public class PanelPricipal extends javax.swing.JFrame implements ActionListener{
         });
     }
 
-    private void iniciar(){
-         this.minas.removeAll();
+    private void iniciar() {
+        this.minas.removeAll();
         int totalEspacios = 10;//Integer.parseInt(espacios.getText());
-        this.minas.setLayout(new GridLayout(totalEspacios, totalEspacios));
-        //int numeroCuadros = totalEspacios * totalEspacios;
         this.contarMinas = 0;
-        if(totalEspacios > 0){
+        this.cuadros = totalEspacios * totalEspacios;
+
+        this.minas.setLayout(new GridLayout(totalEspacios, totalEspacios));
+        celdas = new Cuadro[totalEspacios][totalEspacios];
+
+        if (totalEspacios > 0) {
             for (int i = 0; i < totalEspacios; i++) {
                 for (int j = 0; j < totalEspacios; j++) {
-                    Cuadro tem  = new Cuadro();
-                    tem.addActionListener(this);
-                    this.contarMinas = (tem.isMina() ==true) ? contarMinas++ : contarMinas; 
-                    tem.setVisible(true);
-                    this.minas.add(tem);
+                    celdas[i][j] = new Cuadro(i, j);
+                    celdas[i][j].addActionListener(this);
+                    this.contarMinas = (celdas[i][j].isMina() == true) ? contarMinas++ : contarMinas;
+                    celdas[i][j].setVisible(true);
+                    this.minas.add(celdas[i][j]);
                 }
             }
         }
